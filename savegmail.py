@@ -1913,7 +1913,7 @@ def pick_messages(messages, load_more=None, state=None, notice=(), undo_label=No
     fetch ended; load_error is why it failed, r fetches again (retry).
     """
     from prompt_toolkit.application import Application, get_app
-    from prompt_toolkit.filters import Condition
+    from prompt_toolkit.filters import Condition, to_filter
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.layout import HSplit, Layout, Window
     from prompt_toolkit.layout.controls import FormattedTextControl
@@ -2694,6 +2694,9 @@ def pick_messages(messages, load_more=None, state=None, notice=(), undo_label=No
         Window(height=1),
         Window(FormattedTextControl(render_footer), height=FOOTER_LINES),
     ]
+    # No text input here: without this, the terminal cursor blinks on the header's first cell.
+    for window in windows:
+        window.always_hide_cursor = to_filter(True)
     app = Application(layout=Layout(HSplit(windows)), key_bindings=bindings, style=style, erase_when_done=True)
     app.ttimeoutlen = 0.05
     app.timeoutlen = 0.05  # esc is also the start of Alt+key: wait for a second key this long only
